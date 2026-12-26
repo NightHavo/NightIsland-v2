@@ -1,4 +1,3 @@
-using System.IO;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
@@ -10,68 +9,80 @@ public sealed record MediaSnapshot(
     string Album,
     string Status,
     bool IsPlaying,
+    bool CanSeek,
     byte[]? Artwork,
     TimeSpan Position,
     TimeSpan Duration,
+    DateTimeOffset TimelineUpdatedAt,
     bool HasSession);
 
-/// <summary>Reads and controls the active Windows media session.</summary>
+/// <summary>Reads and controls the active Windows Global System Media Transport Controls session.</summary>
 public sealed class MediaSessionService
 {
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
+    private string _artworkKey = string.Empty;
+    private byte[]? _cachedArtwork;
+
+    private async Task<GlobalSystemMediaTransportControlsSession?> GetSessionAsync()
+    {
+        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        return _manager.GetCurrentSession();
+    }
 
     public async Task<MediaSnapshot> ReadAsync()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        var session = _manager.GetCurrentSession();
-        if (session is null)
-            return Empty("Ожидание воспроизведения");
+        var session = await GetSessionAsync();
+        if (session is null) return Empty("ОЖИДАНИЕ ВОСПРОИЗВЕДЕНИЯ");
 
         var properties = await session.TryGetMediaPropertiesAsync();
         var playback = session.GetPlaybackInfo();
+        var timeline = session.GetTimelineProperties();
         bool playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-        string status = playing ? "СЕЙЧАС ИГРАЕТ" : "ВОСПРОИЗВЕДЕНИЕ НА ПАУЗЕ";
+        bool canSeek = playback?.Controls?.IsPlaybackPositionEnabled == true;
 
-        byte[]? artwork = null;
-        if (properties.Thumbnail is not null)
+        string title = string.IsNullOrWhiteSpace(properties.Title) ? "Без названия" : properties.Title;
+        string artist = string.IsNullOrWhiteSpace(properties.Artist) ? "Неизвестный исполнитель" : properties.Artist;
+        string album = properties.AlbumTitle ?? string.Empty;
+        string artworkKey = $"{title}\u001f{artist}\u001f{album}";
+
+        if (_artworkKey != artworkKey)
         {
-            try
-            {
-                using IRandomAccessStreamWithContentType stream = await properties.Thumbnail.OpenReadAsync();
-                if (stream.Size > 0 && stream.Size <= 5 * 1024 * 1024)
-                {
-                    using var reader = new DataReader(stream.GetInputStreamAt(0));
-                    await reader.LoadAsync((uint)stream.Size);
-                    artwork = new byte[(int)stream.Size];
-                    reader.ReadBytes(artwork);
-                }
-            }
-            catch { artwork = null; }
+            _artworkKey = artworkKey;
+            _cachedArtwork = await ReadArtworkAsync(properties.Thumbnail);
         }
 
-        var timeline = session.GetTimelineProperties();
-        TimeSpan position = timeline.Position < TimeSpan.Zero ? TimeSpan.Zero : timeline.Position;
-        TimeSpan duration = timeline.EndTime > TimeSpan.Zero ? timeline.EndTime : TimeSpan.Zero;
+        TimeSpan duration = timeline.EndTime > timeline.StartTime
+            ? timeline.EndTime - timeline.StartTime
+            : TimeSpan.Zero;
+        TimeSpan position = timeline.Position - timeline.StartTime;
+        if (position < TimeSpan.Zero) position = TimeSpan.Zero;
+        if (duration > TimeSpan.Zero && position > duration) position = duration;
 
         return new MediaSnapshot(
-            string.IsNullOrWhiteSpace(properties.Title) ? "Без названия" : properties.Title,
-            string.IsNullOrWhiteSpace(properties.Artist) ? "Неизвестный исполнитель" : properties.Artist,
-            properties.AlbumTitle ?? string.Empty,
-            status,
-            playing,
-            artwork,
-            position,
-            duration,
-            true);
+            title, artist, album,
+            playing ? "СЕЙЧАС ИГРАЕТ" : "НА ПАУЗЕ",
+            playing, canSeek, _cachedArtwork,
+            position, duration, timeline.LastUpdatedTime, true);
+    }
+
+    public async Task<bool> SeekAsync(TimeSpan position)
+    {
+        var session = await GetSessionAsync();
+        if (session is null) return false;
+        var playback = session.GetPlaybackInfo();
+        if (playback?.Controls?.IsPlaybackPositionEnabled != true) return false;
+        var timeline = session.GetTimelineProperties();
+        TimeSpan duration = timeline.EndTime - timeline.StartTime;
+        if (duration <= TimeSpan.Zero) return false;
+        TimeSpan target = position < TimeSpan.Zero ? TimeSpan.Zero : position > duration ? duration : position;
+        return await session.TryChangePlaybackPositionAsync((timeline.StartTime + target).Ticks);
     }
 
     public async Task TogglePlaybackAsync()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        var session = _manager.GetCurrentSession();
+        var session = await GetSessionAsync();
         if (session is null) return;
-        var playback = session.GetPlaybackInfo();
-        if (playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+        if (session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
             await session.TryPauseAsync();
         else
             await session.TryPlayAsync();
@@ -79,19 +90,33 @@ public sealed class MediaSessionService
 
     public async Task NextAsync()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        var session = _manager.GetCurrentSession();
+        var session = await GetSessionAsync();
         if (session is not null) await session.TrySkipNextAsync();
     }
 
     public async Task PreviousAsync()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        var session = _manager.GetCurrentSession();
+        var session = await GetSessionAsync();
         if (session is not null) await session.TrySkipPreviousAsync();
     }
 
+    private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
+    {
+        if (thumbnail is null) return null;
+        try
+        {
+            using IRandomAccessStreamWithContentType stream = await thumbnail.OpenReadAsync();
+            if (stream.Size <= 0 || stream.Size > 5 * 1024 * 1024) return null;
+            using var reader = new DataReader(stream.GetInputStreamAt(0));
+            await reader.LoadAsync((uint)stream.Size);
+            var bytes = new byte[(int)stream.Size];
+            reader.ReadBytes(bytes);
+            return bytes;
+        }
+        catch { return null; }
+    }
+
     private static MediaSnapshot Empty(string status) => new(
-        "Пока ничего не играет", "Запусти музыку в поддерживаемом приложении Windows", string.Empty,
-        status, false, null, TimeSpan.Zero, TimeSpan.Zero, false);
+        "Пока ничего не играет", "Запусти музыку в приложении с поддержкой Windows Media Session", string.Empty,
+        status, false, false, null, TimeSpan.Zero, TimeSpan.Zero, DateTimeOffset.UtcNow, false);
 }

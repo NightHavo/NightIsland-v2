@@ -19,9 +19,11 @@ public partial class QuickSettingsWindow : Window
         LayoutCheck.IsChecked = settings.ShowKeyboardLayout;
         GlowCheck.IsChecked = settings.GlowEnabled;
         AnimationsCheck.IsChecked = settings.Animations;
-        ObsidianRadio.IsChecked = settings.Theme == "Obsidian";
-        VioletRadio.IsChecked = settings.Theme == "Violet";
-        FrostRadio.IsChecked = settings.Theme == "Frost";
+        string theme = settings.Theme == "Violet" ? "Obsidian" : settings.Theme;
+        StandardRadio.IsChecked = theme == "Standard";
+        ObsidianRadio.IsChecked = theme == "Obsidian";
+        MidnightRadio.IsChecked = theme == "Midnight";
+        FrostRadio.IsChecked = theme == "Frost";
         _loading = false;
     }
 
@@ -33,8 +35,9 @@ public partial class QuickSettingsWindow : Window
         _settings.ShowKeyboardLayout = LayoutCheck.IsChecked == true;
         _settings.GlowEnabled = GlowCheck.IsChecked == true;
         _settings.Animations = AnimationsCheck.IsChecked == true;
-        if (ObsidianRadio.IsChecked == true) _settings.Theme = "Obsidian";
-        else if (VioletRadio.IsChecked == true) _settings.Theme = "Violet";
+        if (StandardRadio.IsChecked == true) _settings.Theme = "Standard";
+        else if (ObsidianRadio.IsChecked == true) _settings.Theme = "Obsidian";
+        else if (MidnightRadio.IsChecked == true) _settings.Theme = "Midnight";
         else if (FrostRadio.IsChecked == true) _settings.Theme = "Frost";
         try { _settings.Save(); } catch { }
         _changed();

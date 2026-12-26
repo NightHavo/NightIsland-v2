@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -19,6 +20,10 @@ public partial class MainWindow : Window
     private bool _expanded;
     private string _activeModule = "home";
     private QuickSettingsWindow? _quickSettings;
+    private readonly Popup _notificationPopup;
+    private readonly TextBlock _notificationTitle;
+    private readonly TextBlock _notificationBody;
+    private readonly DispatcherTimer _notificationTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private const double CompactHeight = 58, ExpandedHeight = 452, CompactWidth = 318, ExpandedWidth = 730;
 
     public MainWindow()
@@ -29,6 +34,26 @@ public partial class MainWindow : Window
         _registry.Register(new SystemModule());
         _registry.Register(new NotesModule());
         _registry.Register(new MediaModule());
+        _registry.Register(new FocusModule());
+        _registry.Register(new QuickLauncherModule());
+        _registry.Register(new NotificationsModule());
+
+        _notificationTitle = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
+        _notificationBody = new TextBlock { FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(175, 171, 186)), TextWrapping = TextWrapping.Wrap, MaxWidth = 360, MaxHeight = 54, Margin = new Thickness(0, 4, 0, 0) };
+        var toastContent = new StackPanel();
+        toastContent.Children.Add(new TextBlock { Text = "WINDOWS NOTIFICATION", FontSize = 8, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(184, 162, 255)), Margin = new Thickness(0, 0, 0, 5) });
+        toastContent.Children.Add(_notificationTitle);
+        toastContent.Children.Add(_notificationBody);
+        _notificationPopup = new Popup
+        {
+            PlacementTarget = Capsule, Placement = PlacementMode.Bottom, VerticalOffset = 10,
+            AllowsTransparency = true, StaysOpen = true, PopupAnimation = System.Windows.Controls.Primitives.PopupAnimation.Fade,
+            Child = new Border { Width = 390, Background = new SolidColorBrush(Color.FromRgb(22, 21, 29)), BorderBrush = new SolidColorBrush(Color.FromRgb(75, 65, 96)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(15), Padding = new Thickness(16), Child = toastContent, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, ShadowDepth = 3, Opacity = 0.35, Color = Colors.Black } }
+        };
+        NotificationService.Shared.NotificationReceived += OnNotificationReceived;
+        _notificationTimer.Tick += (_, _) => { _notificationTimer.Stop(); _notificationPopup.IsOpen = false; };
+        _ = NotificationService.Shared.StartAsync();
+
         ApplySettings();
         BuildNavigation();
         _clockTimer.Tick += (_, _) => UpdateClock();
@@ -63,8 +88,14 @@ public partial class MainWindow : Window
         Topmost = _settings.AlwaysOnTop;
         Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
         var palette = ThemeService.Get(_settings);
+        ModuleUi.SetPalette(palette, _settings.Theme == "Standard");
         Capsule.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Clamp(_settings.IslandOpacity / 100 * 255, 0, 255), palette.Capsule.R, palette.Capsule.G, palette.Capsule.B));
         Capsule.BorderBrush = new SolidColorBrush(palette.Border);
+        var mainText = _settings.Theme == "Standard" ? new SolidColorBrush(Color.FromRgb(30, 30, 40)) : Brushes.White;
+        BrandText.Foreground = mainText;
+        ExpandedBrandText.Foreground = mainText;
+        ControlCenterLabel.Foreground = new SolidColorBrush(palette.TextMuted);
+        ExpandedClock.Foreground = new SolidColorBrush(palette.Accent);
         StatusDot.Fill = new SolidColorBrush(palette.Accent);
         LayoutText.Foreground = new SolidColorBrush(palette.Accent);
         CapsuleShadow.Color = palette.Accent;
@@ -80,6 +111,9 @@ public partial class MainWindow : Window
             if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
             if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
             if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
+            if (module.Info.Id == "notifications" && !_settings.ShowNotifications) continue;
+            if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
+            if (module.Info.Id == "launcher" && !_settings.ShowQuickLauncherModule) continue;
             var button = new Button
             {
                 Content = module.Info.Symbol + "    " + module.Info.Title,
@@ -92,13 +126,18 @@ public partial class MainWindow : Window
             button.Click += (_, _) => ShowModule(id);
             Navigation.Children.Add(button);
         }
-        if (!_registry.TryGet(_activeModule, out _) || (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule)) _activeModule = "home";
+        if (!_registry.TryGet(_activeModule, out _) || (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule) || (_activeModule == "notifications" && !_settings.ShowNotifications) || (_activeModule == "focus" && !_settings.ShowFocusModule) || (_activeModule == "launcher" && !_settings.ShowQuickLauncherModule)) _activeModule = "home";
         ShowModule(_activeModule);
     }
 
     private void ShowModule(string id)
     {
         if (!_registry.TryGet(id, out var module)) return;
+        if (id == "system" && !_settings.ShowSystemModule || id == "notes" && !_settings.ShowNotesModule || id == "music" && !_settings.ShowMusicModule || id == "notifications" && !_settings.ShowNotifications || id == "focus" && !_settings.ShowFocusModule || id == "launcher" && !_settings.ShowQuickLauncherModule)
+        {
+            id = "home";
+            if (!_registry.TryGet(id, out module)) return;
+        }
         _activeModule = id;
         ModuleContent.Content = module.CreateView(_settings, SaveSettings);
         foreach (Button button in Navigation.Children)
@@ -109,6 +148,19 @@ public partial class MainWindow : Window
     }
 
     private void SaveSettings() { try { _settings.Save(); } catch { } }
+
+    private void OnNotificationReceived(IslandNotification item)
+    {
+        if (!_settings.ShowNotifications) return;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _notificationTitle.Text = string.IsNullOrWhiteSpace(item.Title) ? item.AppName : item.Title;
+            _notificationBody.Text = string.IsNullOrWhiteSpace(item.Message) ? item.AppName : item.AppName + " · " + item.Message;
+            _notificationPopup.IsOpen = true;
+            _notificationTimer.Stop();
+            _notificationTimer.Start();
+        }));
+    }
 
     private void Capsule_Click(object sender, MouseButtonEventArgs e)
     {
@@ -165,7 +217,7 @@ public partial class MainWindow : Window
     private void QuickSettings_Click(object sender, RoutedEventArgs e)
     {
         if (_quickSettings is { IsVisible: true }) { _quickSettings.Activate(); return; }
-        _quickSettings = new QuickSettingsWindow(_settings, () => { ApplySettings(); SaveSettings(); }) { Owner = this };
+        _quickSettings = new QuickSettingsWindow(_settings, () => { ApplySettings(); SaveSettings(); ShowModule(_activeModule); }) { Owner = this };
         _quickSettings.Closed += (_, _) => _quickSettings = null;
         _quickSettings.Show();
     }
@@ -175,6 +227,10 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _clockTimer.Stop();
+        _notificationTimer.Stop();
+        _notificationPopup.IsOpen = false;
+        NotificationService.Shared.NotificationReceived -= OnNotificationReceived;
+        NotificationService.Shared.Stop();
         _quickSettings?.Close();
         base.OnClosed(e);
     }

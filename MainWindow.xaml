@@ -5,148 +5,158 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         Loaded="Window_Loaded" Deactivated="Window_Deactivated">
+
     <Window.Resources>
-        <SolidColorBrush x:Key="IslandText" Color="#FFF5F3FA" />
-        <SolidColorBrush x:Key="IslandMuted" Color="#FF92909F" />
-        <SolidColorBrush x:Key="IslandAccent" Color="#FFC1A9FF" />
-        <SolidColorBrush x:Key="IslandLine" Color="#24FFFFFF" />
-        <Style x:Key="HeaderButton" TargetType="Button">
-            <Setter Property="Width" Value="34" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0,0,7,0" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="#FFEAE6F4" />
-            <Setter Property="Background" Value="#FF24232D" />
-            <Setter Property="BorderBrush" Value="#FF3B3947" />
-        </Style>
-        <Style x:Key="SectionLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#FF8F8B9C" />
-            <Setter Property="FontSize" Value="9" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <SolidColorBrush x:Key="IslandText" Color="#FFF5F4FA" />
+        <SolidColorBrush x:Key="IslandMuted" Color="#FFA5A3B0" />
+        <SolidColorBrush x:Key="IslandSurface" Color="#FF14141B" />
+        <SolidColorBrush x:Key="IslandSurfaceRaised" Color="#FF1C1C25" />
+        <SolidColorBrush x:Key="IslandStroke" Color="#FF363642" />
+
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource IslandText}" />
+            <Setter Property="Background" Value="#FF20202A" />
+            <Setter Property="BorderBrush" Value="#FF3B3B49" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonRoot"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonRoot" Property="Background" Value="#FF2D2D39" />
+                                <Setter TargetName="ButtonRoot" Property="BorderBrush" Value="#FF625C78" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonRoot" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.38" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
     <Grid>
-        <!-- Soft ambient shadow behind the island -->
-        <Border Width="730" Height="440" CornerRadius="34"
+        <Border x:Name="Capsule"
+                Width="318" Height="58"
+                Background="#FF0B0B10"
+                BorderBrush="#FF383844" BorderThickness="1"
+                CornerRadius="28"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
-                Margin="0,5,0,0" IsHitTestVisible="False" Opacity="0.01">
+                MouseLeftButtonUp="Capsule_Click"
+                SnapsToDevicePixels="True">
             <Border.Effect>
-                <DropShadowEffect Color="#FF9C79FF" BlurRadius="42" ShadowDepth="0" Opacity="0.25" />
+                <DropShadowEffect x:Name="CapsuleShadow" Color="#FF9B7DFF"
+                                  BlurRadius="25" ShadowDepth="0" Opacity="0.18" />
             </Border.Effect>
-        </Border>
 
-        <Border x:Name="Capsule" Width="318" Height="58"
-                Background="#F20B0B10" BorderBrush="#554B485A" BorderThickness="1"
-                CornerRadius="29" HorizontalAlignment="Center" VerticalAlignment="Top"
-                MouseLeftButtonUp="Capsule_Click">
-            <Border.Effect>
-                <DropShadowEffect x:Name="CapsuleShadow" Color="#FFB69AFF"
-                                  BlurRadius="34" ShadowDepth="0" Opacity="0.24" />
-            </Border.Effect>
-            <Grid>
-                <Border Margin="1" CornerRadius="28" BorderThickness="1"
-                        BorderBrush="#16FFFFFF" IsHitTestVisible="False">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#18FFFFFF" Offset="0" />
-                            <GradientStop Color="#00FFFFFF" Offset="0.48" />
-                            <GradientStop Color="#10000000" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
+            <Grid Margin="20,10">
+                <Grid x:Name="CompactView">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="StatusDot" Width="7" Height="7"
+                             Fill="#FFB8A2FF" VerticalAlignment="Center"
+                             Margin="0,0,10,0">
+                        <Ellipse.Effect>
+                            <DropShadowEffect Color="#FFB8A2FF" BlurRadius="7"
+                                              ShadowDepth="0" Opacity="0.65" />
+                        </Ellipse.Effect>
+                    </Ellipse>
+                    <TextBlock x:Name="BrandText" Grid.Column="1"
+                               Text="NIGHT ISLAND" Foreground="#FFF7F6FA"
+                               FontSize="11" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="LayoutText" Grid.Column="2" Text="RU"
+                               Foreground="#FFB8A2FF" FontSize="9"
+                               FontWeight="Bold" VerticalAlignment="Center"
+                               Margin="0,0,13,0" />
+                    <TextBlock x:Name="Clock" Grid.Column="3"
+                               Foreground="White" FontSize="13"
+                               FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Grid>
 
-                <Grid Margin="20,9">
-                    <Grid x:Name="CompactView">
+                <Grid x:Name="ExpandedView" Visibility="Collapsed" Opacity="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="3,0,3,15">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid VerticalAlignment="Center" Width="25" Height="25">
-                            <Ellipse Fill="#302B2140" />
-                            <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#FFC1A9FF"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
-                            <TextBlock Text="NIGHT ISLAND" Foreground="#FFF7F5FC"
-                                       FontSize="10" FontWeight="Bold" />
-                            <TextBlock Text="CONTROL CENTER" Foreground="#FF777382"
-                                       FontSize="7" FontWeight="SemiBold" Margin="0,2,0,0" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="#FFB8A2FF"
+                                     Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock x:Name="ExpandedBrandText" Text="NIGHT ISLAND"
+                                           Foreground="White" FontSize="12"
+                                           FontWeight="SemiBold" />
+                                <TextBlock x:Name="ControlCenterLabel"
+                                           Text="PERSONAL DESKTOP HUB"
+                                           Foreground="#FF92909F" FontSize="8"
+                                           FontWeight="Bold" Margin="0,2,0,0" />
+                            </StackPanel>
                         </StackPanel>
-                        <TextBlock x:Name="LayoutText" Grid.Column="2" Text="RU"
-                                   Foreground="#FFC1A9FF" FontSize="9" FontWeight="Bold"
-                                   VerticalAlignment="Center" Margin="0,0,13,0" />
-                        <TextBlock x:Name="Clock" Grid.Column="3" Foreground="#FFF7F5FC"
-                                   FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="ExpandedClock" Foreground="#FFB8A2FF"
+                                       FontSize="10" VerticalAlignment="Center"
+                                       Margin="0,0,12,0" />
+                            <Button Content="☷" ToolTip="Быстрые настройки"
+                                    Padding="10,5" Margin="0,0,7,0"
+                                    Click="QuickSettings_Click" />
+                            <Button Content="⚙" ToolTip="Все настройки"
+                                    Padding="10,5" Click="Settings_Click" />
+                        </StackPanel>
                     </Grid>
 
-                    <Grid x:Name="ExpandedView" Visibility="Collapsed" Opacity="0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                        <!-- Top identity and controls -->
-                        <Grid Margin="5,3,5,15">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="27" Height="27" CornerRadius="9" Background="#332D2542"
-                                        BorderBrush="#354C435F" BorderThickness="1">
-                                    <TextBlock Text="N" Foreground="#FFD5C6FF" FontSize="13"
-                                               FontWeight="Bold" HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="NIGHT ISLAND" Foreground="#FFF7F5FC"
-                                               FontSize="12" FontWeight="Bold" />
-                                    <TextBlock Text="YOUR DESKTOP, IN ONE PLACE" Foreground="#FF777382"
-                                               FontSize="7" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                </StackPanel>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock x:Name="ExpandedClock" Foreground="#FFBFA8F7"
-                                           FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"
-                                           Margin="0,0,12,0" />
-                                <Button Content="☷" ToolTip="Быстрые настройки" Style="{StaticResource HeaderButton}" Click="QuickSettings_Click" />
-                                <Button Content="⚙" ToolTip="Все настройки" Style="{StaticResource HeaderButton}" Margin="0" Click="Settings_Click" />
-                            </StackPanel>
-                        </Grid>
+                        <Border Background="#FF14141B" BorderBrush="#FF2C2C37"
+                                BorderThickness="1" CornerRadius="15"
+                                Padding="10" Margin="0,0,13,0">
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Top" Text="WORKSPACE"
+                                           Foreground="#FF858391" FontSize="8"
+                                           FontWeight="Bold" Margin="5,3,0,11" />
+                                <StackPanel x:Name="Navigation" />
+                            </DockPanel>
+                        </Border>
 
-                        <!-- Fine separator -->
-                        <Border Grid.Row="1" Height="1" Background="#1FFFFFFF" Margin="4,0,4,13" />
-
-                        <!-- Main control center -->
-                        <Grid Grid.Row="2" Margin="3,0,3,3">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="154" />
-                                <ColumnDefinition Width="12" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" CornerRadius="18" Padding="9"
-                                    Background="#80131319" BorderBrush="#242F2C38" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="WORKSPACE" Style="{StaticResource SectionLabel}" Margin="8,5,0,11" />
-                                    <StackPanel x:Name="Navigation" />
-                                    <Border Height="1" Background="#1FFFFFFF" Margin="5,7,5,9" />
-                                    <TextBlock Text="NIGHT ISLAND  /  V0.6" Foreground="#FF666371"
-                                               FontSize="8" FontWeight="SemiBold" Margin="8,0,0,4" />
-                                </StackPanel>
-                            </Border>
-
-                            <Border Grid.Column="2" CornerRadius="19" Padding="16"
-                                    Background="#B5121219" BorderBrush="#303E394B" BorderThickness="1">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#FF000000" BlurRadius="18" ShadowDepth="3" Opacity="0.16" />
-                                </Border.Effect>
-                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                    <ContentControl x:Name="ModuleContent" />
-                                </ScrollViewer>
-                            </Border>
-                        </Grid>
+                        <Border Grid.Column="1"
+                                Background="#FF101015"
+                                BorderBrush="#FF30303B" BorderThickness="1"
+                                CornerRadius="16" ClipToBounds="True">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Background="#FF101015">
+                                <ContentControl x:Name="ModuleContent" />
+                            </ScrollViewer>
+                        </Border>
                     </Grid>
                 </Grid>
             </Grid>

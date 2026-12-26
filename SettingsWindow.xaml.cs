@@ -37,11 +37,16 @@ public partial class SettingsWindow : Window
         SystemModuleCheck.IsChecked = _settings.ShowSystemModule;
         NotesModuleCheck.IsChecked = _settings.ShowNotesModule;
         MusicModuleCheck.IsChecked = _settings.ShowMusicModule;
+        QuickLauncherModuleCheck.IsChecked = _settings.ShowQuickLauncherModule;
+        FocusModuleCheck.IsChecked = _settings.ShowFocusModule;
         NotificationsCheck.IsChecked = _settings.ShowNotifications;
         DownloadsCheck.IsChecked = _settings.ShowDownloadStatus;
-        _selectedTheme = _settings.Theme;
+
+        _selectedTheme = _settings.Theme == "Violet" ? "Obsidian" : _settings.Theme;
+        if (_selectedTheme is not ("Standard" or "Obsidian" or "Midnight" or "Frost")) _selectedTheme = "Obsidian";
+        StandardRadio.IsChecked = _selectedTheme == "Standard";
         ObsidianRadio.IsChecked = _selectedTheme == "Obsidian";
-        VioletRadio.IsChecked = _selectedTheme == "Violet";
+        MidnightRadio.IsChecked = _selectedTheme == "Midnight";
         FrostRadio.IsChecked = _selectedTheme == "Frost";
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
         ScaleValue.Text = $"{ScaleSlider.Value * 100:0}%";
@@ -62,17 +67,21 @@ public partial class SettingsWindow : Window
     private void Modules_Click(object sender, RoutedEventArgs e) => ShowPage(ModulesPage, ModulesNav);
     private void Notifications_Click(object sender, RoutedEventArgs e) => ShowPage(NotificationsPage, NotificationsNav);
     private void Advanced_Click(object sender, RoutedEventArgs e) => ShowPage(AdvancedPage, AdvancedNav);
+
     private void Theme_Changed(object sender, RoutedEventArgs e)
     {
-        if (ObsidianRadio.IsChecked == true) _selectedTheme = "Obsidian";
-        else if (VioletRadio.IsChecked == true) _selectedTheme = "Violet";
+        if (StandardRadio.IsChecked == true) _selectedTheme = "Standard";
+        else if (ObsidianRadio.IsChecked == true) _selectedTheme = "Obsidian";
+        else if (MidnightRadio.IsChecked == true) _selectedTheme = "Midnight";
         else if (FrostRadio.IsChecked == true) _selectedTheme = "Frost";
     }
+
     private void OpenDataFolder_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", AppSettings.FolderPath) { UseShellExecute = true }); }
         catch { }
     }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         _settings.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
@@ -88,10 +97,13 @@ public partial class SettingsWindow : Window
         _settings.ShowSystemModule = SystemModuleCheck.IsChecked == true;
         _settings.ShowNotesModule = NotesModuleCheck.IsChecked == true;
         _settings.ShowMusicModule = MusicModuleCheck.IsChecked == true;
+        _settings.ShowQuickLauncherModule = QuickLauncherModuleCheck.IsChecked == true;
+        _settings.ShowFocusModule = FocusModuleCheck.IsChecked == true;
         _settings.ShowNotifications = NotificationsCheck.IsChecked == true;
         _settings.ShowDownloadStatus = DownloadsCheck.IsChecked == true;
         DialogResult = true;
         Close();
     }
+
     private void Cancel_Click(object sender, RoutedEventArgs e) { DialogResult = false; Close(); }
 }

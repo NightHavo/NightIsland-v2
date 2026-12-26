@@ -1,4 +1,4 @@
-name: Build NIGHT ISLAND v0.4
+name: Build NIGHT ISLAND v0.6
 on:
   workflow_dispatch:
   push:
@@ -20,5 +20,5 @@ jobs:
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: NIGHT-ISLAND-v0.4
+          name: NIGHT-ISLAND-v0.6
           path: bin/Release/**/win-x64/publish/
