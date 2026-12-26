@@ -10,7 +10,15 @@ namespace NightIsland;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new();
-    private bool _isExpanded = false;
+    private bool _isExpanded;
+
+    private const double CompactHeight = 54;
+    private const double ExpandedHeight = 150;
+    private const double CompactWidth = 300;
+    private const double ExpandedWidth = 360;
+
+    private readonly TimeSpan AnimationDuration =
+        TimeSpan.FromMilliseconds(350);
 
     public MainWindow()
     {
@@ -23,14 +31,10 @@ public partial class MainWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        PositionIsland();
-        UpdateClock();
-    }
-
-    private void PositionIsland()
-    {
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
         Top = 8;
+
+        UpdateClock();
     }
 
     private void UpdateClock()
@@ -39,51 +43,70 @@ public partial class MainWindow : Window
         DateText.Text = DateTime.Now.ToString("dddd, dd MMMM");
     }
 
+    private void Animate(FrameworkElement element,
+                         DependencyProperty property,
+                         double target)
+    {
+        double current = property == HeightProperty
+            ? element.ActualHeight
+            : element.ActualWidth;
+
+        var animation = new DoubleAnimation(
+            current,
+            target,
+            AnimationDuration)
+        {
+            EasingFunction = new QuadraticEase
+            {
+                EasingMode = EasingMode.EaseInOut
+            }
+        };
+
+        element.BeginAnimation(property, animation);
+    }
+
     private void Capsule_Click(object sender, MouseButtonEventArgs e)
     {
         _isExpanded = !_isExpanded;
 
-        double targetHeight = _isExpanded ? 150 : 54;
-        double targetWidth = _isExpanded ? 360 : 300;
-
-        var duration = TimeSpan.FromMilliseconds(300);
-
-        var heightAnimation = new DoubleAnimation(
-            Height, targetHeight, duration)
-        {
-            EasingFunction = new QuadraticEase
-            {
-                EasingMode = EasingMode.EaseInOut
-            }
-        };
-
-        var widthAnimation = new DoubleAnimation(
-            Capsule.Width, targetWidth, duration)
-        {
-            EasingFunction = new QuadraticEase
-            {
-                EasingMode = EasingMode.EaseInOut
-            }
-        };
-
-        BeginAnimation(HeightProperty, heightAnimation);
-        Capsule.BeginAnimation(WidthProperty, widthAnimation);
-
         if (_isExpanded)
         {
-            CompactView.Visibility = Visibility.Collapsed;
             ExpandedView.Visibility = Visibility.Visible;
+            CompactView.Visibility = Visibility.Visible;
 
-            var fadeIn = new DoubleAnimation(0, 1, duration);
-            ExpandedView.BeginAnimation(OpacityProperty, fadeIn);
+            Animate(this, HeightProperty, 160);
+            Animate(Capsule, HeightProperty, ExpandedHeight);
+            Animate(Capsule, WidthProperty, ExpandedWidth);
+
+            CompactView.BeginAnimation(
+                OpacityProperty,
+                new DoubleAnimation(1, 0, AnimationDuration));
+
+            ExpandedView.BeginAnimation(
+                OpacityProperty,
+                new DoubleAnimation(0, 1, AnimationDuration));
         }
         else
         {
-            var fadeOut = new DoubleAnimation(1, 0, duration);
+            Animate(this, HeightProperty, 64);
+            Animate(Capsule, HeightProperty, CompactHeight);
+            Animate(Capsule, WidthProperty, CompactWidth);
+
+            ExpandedView.BeginAnimation(
+                OpacityProperty,
+                new DoubleAnimation(1, 0, AnimationDuration));
+
+            var fadeOut = new DoubleAnimation(
+                1, 0, AnimationDuration);
+
             fadeOut.Completed += (_, _) =>
             {
                 ExpandedView.Visibility = Visibility.Collapsed;
                 CompactView.Visibility = Visibility.Visible;
+
+                CompactView.BeginAnimation(
+                    OpacityProperty,
+                    new DoubleAnimation(0, 1, AnimationDuration));
             };
 
             ExpandedView.BeginAnimation(OpacityProperty, fadeOut);
