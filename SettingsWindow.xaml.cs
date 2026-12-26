@@ -54,7 +54,6 @@ public partial class SettingsWindow : Window
         NotesModuleCheck.IsChecked = _settings.ShowNotesModule;
         MusicModuleCheck.IsChecked = _settings.ShowMusicModule;
 
-        // Новые дополнительные модули
         QuickLauncherModuleCheck.IsChecked =
             _settings.ShowQuickLauncherModule;
 
@@ -64,10 +63,17 @@ public partial class SettingsWindow : Window
         NotificationsCheck.IsChecked = _settings.ShowNotifications;
         DownloadsCheck.IsChecked = _settings.ShowDownloadStatus;
 
-        _selectedTheme = _settings.Theme;
+        // Совместимость со старой темой Violet.
+        _selectedTheme = _settings.Theme == "Violet"
+            ? "Obsidian"
+            : _settings.Theme;
 
+        if (_selectedTheme is not ("Standard" or "Obsidian" or "Midnight" or "Frost"))
+            _selectedTheme = "Obsidian";
+
+        StandardRadio.IsChecked = _selectedTheme == "Standard";
         ObsidianRadio.IsChecked = _selectedTheme == "Obsidian";
-        VioletRadio.IsChecked = _selectedTheme == "Violet";
+        MidnightRadio.IsChecked = _selectedTheme == "Midnight";
         FrostRadio.IsChecked = _selectedTheme == "Frost";
 
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
@@ -110,10 +116,12 @@ public partial class SettingsWindow : Window
 
     private void Theme_Changed(object sender, RoutedEventArgs e)
     {
-        if (ObsidianRadio.IsChecked == true)
+        if (StandardRadio.IsChecked == true)
+            _selectedTheme = "Standard";
+        else if (ObsidianRadio.IsChecked == true)
             _selectedTheme = "Obsidian";
-        else if (VioletRadio.IsChecked == true)
-            _selectedTheme = "Violet";
+        else if (MidnightRadio.IsChecked == true)
+            _selectedTheme = "Midnight";
         else if (FrostRadio.IsChecked == true)
             _selectedTheme = "Frost";
     }
@@ -152,7 +160,6 @@ public partial class SettingsWindow : Window
         _settings.ShowNotesModule = NotesModuleCheck.IsChecked == true;
         _settings.ShowMusicModule = MusicModuleCheck.IsChecked == true;
 
-        // Сохраняем новые переключатели
         _settings.ShowQuickLauncherModule =
             QuickLauncherModuleCheck.IsChecked == true;
 
