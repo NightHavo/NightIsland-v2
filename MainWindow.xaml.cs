@@ -29,6 +29,7 @@ public partial class MainWindow : Window
         _registry.Register(new SystemModule());
         _registry.Register(new NotesModule());
         _registry.Register(new MediaModule());
+        _registry.Register(new FocusModule());
         ApplySettings();
         BuildNavigation();
         _clockTimer.Tick += (_, _) => UpdateClock();
