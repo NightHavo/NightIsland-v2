@@ -59,7 +59,59 @@
                     </StackPanel>
                     <StackPanel x:Name="ModulesPage" Visibility="Collapsed">
                         <TextBlock Text="Модули" FontSize="27" FontWeight="SemiBold"/><TextBlock Text="Выбери, какие разделы показывать в центре управления." Style="{StaticResource Hint}" Margin="0,6,0,24"/>
-                        <Border Background="#FF17171D" BorderBrush="#FF2B2B35" BorderThickness="1" CornerRadius="16" Padding="20"><StackPanel><TextBlock Text="Доступные модули" Style="{StaticResource SectionTitle}"/><CheckBox x:Name="SystemModuleCheck" Content="Система — загрузка CPU и оперативной памяти"/><CheckBox x:Name="NotesModuleCheck" Content="Заметки — локальный блокнот"/><CheckBox x:Name="MusicModuleCheck" Content="Музыка — управление воспроизведением Windows"/><Border Background="#FF202027" CornerRadius="10" Padding="12" Margin="0,14,0,0"><TextBlock Text="Музыка управляет приложениями, поддерживающими системные медиа-сеансы Windows. Уведомления и загрузки подключим отдельно." Foreground="#FF9A9AA6" FontSize="11" TextWrapping="Wrap"/></Border></StackPanel></Border>
+                        
+<Border Background="#FF17171D"
+        BorderBrush="#FF2B2B35"
+        BorderThickness="1"
+        CornerRadius="16"
+        Padding="20">
+
+    <StackPanel>
+        <TextBlock Text="Основные модули"
+                   Style="{StaticResource SectionTitle}"/>
+
+        <CheckBox x:Name="SystemModuleCheck"
+                  Content="Система — CPU и оперативная память"/>
+
+        <CheckBox x:Name="NotesModuleCheck"
+                  Content="Заметки — локальный блокнот"/>
+
+        <CheckBox x:Name="MusicModuleCheck"
+                  Content="Музыка — управление воспроизведением Windows"/>
+
+        <Separator Margin="0,14,0,14"
+                   Background="#FF353540"/>
+
+        <TextBlock Text="Дополнительные модули"
+                   Style="{StaticResource SectionTitle}"/>
+
+        <CheckBox x:Name="QuickLauncherModuleCheck"
+                  Content="Quick Launcher — быстрый запуск"/>
+
+        <TextBlock Text="Запуск приложений, файлов и сайтов."
+                   Style="{StaticResource Hint}"
+                   Margin="22,0,0,8"/>
+
+        <CheckBox x:Name="FocusModuleCheck"
+                  Content="Focus Mode — таймер концентрации"/>
+
+        <TextBlock Text="Таймер концентрации с паузой и сбросом."
+                   Style="{StaticResource Hint}"
+                   Margin="22,0,0,8"/>
+
+        <Border Background="#FF202027"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,10,0,0">
+
+            <TextBlock Text="Дополнительные модули можно отключать независимо друг от друга. Их настройки сохраняются."
+                       Foreground="#FF9A9AA6"
+                       FontSize="11"
+                       TextWrapping="Wrap"/>
+        </Border>
+    </StackPanel>
+</Border>
+<CheckBox x:Name="SystemModuleCheck" Content="Система — загрузка CPU и оперативной памяти"/><CheckBox x:Name="NotesModuleCheck" Content="Заметки — локальный блокнот"/><CheckBox x:Name="MusicModuleCheck" Content="Музыка — управление воспроизведением Windows"/><Border Background="#FF202027" CornerRadius="10" Padding="12" Margin="0,14,0,0"><TextBlock Text="Музыка управляет приложениями, поддерживающими системные медиа-сеансы Windows. Уведомления и загрузки подключим отдельно." Foreground="#FF9A9AA6" FontSize="11" TextWrapping="Wrap"/></Border></StackPanel></Border>
                     </StackPanel>
                     <StackPanel x:Name="NotificationsPage" Visibility="Collapsed">
                         <TextBlock Text="Уведомления" FontSize="27" FontWeight="SemiBold"/><TextBlock Text="Выбери события, которые смогут появляться на острове." Style="{StaticResource Hint}" Margin="0,6,0,24"/>
