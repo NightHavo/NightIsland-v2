@@ -1,17 +1,14 @@
-# NIGHT ISLAND v0.4
+# NIGHT ISLAND — visual redesign preview
 
-NIGHT ISLAND is a compact WPF desktop companion for Windows.
+This archive is an experimental visual redesign based on the available `NIGHT-ISLAND-v0.4.zip` source snapshot.
 
-## v0.4
-- Windows Media Session integration: current track, artist, album art, playback state, timeline, play/pause, previous and next.
-- New Music module, configurable from Settings → Modules.
-- Refined Home dashboard and theme-aware accent styling.
-- Battery status in the System module on devices that expose a battery.
-- Preserves local settings in `%APPDATA%\NIGHT ISLAND\settings.json`.
-- Keeps `StartupUri="MainWindow.xaml"` so WPF opens the island on launch.
+## What changed
+- Rebuilt the main island shell with a darker glass-like surface, layered highlights, softer borders and a more deliberate visual hierarchy.
+- Redesigned the compact capsule and expanded control-center layout.
+- Added a more polished navigation rail and content surface while preserving the existing WPF control names and event handlers.
+- Kept the existing modules, settings windows, theme service and Windows media-session integration from the source snapshot.
 
-## Build
-The GitHub Actions workflow publishes a self-contained Windows x64 build. Download the complete `NIGHT-ISLAND-v0.4` artifact, not only the EXE, because the project is published with `PublishSingleFile=false`.
+## Important
+This is **not** a verified replacement for the latest contents of the `NightIsland-v2` GitHub repository. The latest repository files were not available in this workspace, so this preview is based on the archived v0.4 project. Copying this archive over a newer repository may discard newer code. Merge selectively or test it in a separate branch first.
 
-## Notes
-Music controls use the Windows Global System Media Transport Controls API. A player must publish a Windows media session for its track and controls to appear. Availability of album art and skip controls depends on the player.
+The XAML has been checked for well-formed XML, but a Windows/.NET build has not been run in this environment. Run the GitHub Actions workflow and share the complete error log if it fails.
