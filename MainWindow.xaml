@@ -26,6 +26,7 @@
                 MouseLeftButtonUp="Capsule_Click">
 
             <Grid Margin="22,12">
+
                 <Grid x:Name="CompactView">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -45,26 +46,48 @@
                                VerticalAlignment="Center"/>
                 </Grid>
 
-                <StackPanel x:Name="ExpandedView"
-                            Visibility="Collapsed"
-                            Opacity="0"
-                            VerticalAlignment="Center">
+                <Grid x:Name="ExpandedView"
+                     Visibility="Collapsed"
+                     Opacity="0">
 
-                    <TextBlock Text="NIGHT ISLAND"
-                               Foreground="White"
-                               FontSize="17"
-                               FontWeight="SemiBold"/>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                    <TextBlock Text="System online"
-                               Foreground="#FF999999"
-                               FontSize="12"
-                               Margin="0,6,0,0"/>
+                    <Grid>
+                        <TextBlock Text="NIGHT ISLAND"
+                                   Foreground="White"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
 
-                    <TextBlock x:Name="DateText"
-                               Foreground="#FFBBBBBB"
-                               FontSize="12"
-                               Margin="0,10,0,0"/>
-                </StackPanel>
+                        <Button Content="⚙"
+                                Width="30"
+                                Height="30"
+                                HorizontalAlignment="Right"
+                                Background="#252529"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="17"
+                                Cursor="Hand"
+                                Click="Settings_Click"/>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="System online"
+                                   Foreground="#FF999999"
+                                   FontSize="12"
+                                   Margin="0,6,0,0"/>
+
+                        <TextBlock x:Name="DateText"
+                                   Foreground="#FFBBBBBB"
+                                   FontSize="12"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                </Grid>
             </Grid>
         </Border>
     </Grid>
