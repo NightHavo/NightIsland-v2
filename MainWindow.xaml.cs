@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using NightIsland.Core;
 using NightIsland.Modules;
+using NightIsland.Services;
 
 namespace NightIsland;
 
@@ -17,17 +18,17 @@ public partial class MainWindow : Window
     private readonly ModuleRegistry _registry = new();
     private bool _expanded;
     private string _activeModule = "home";
-    private const double CompactHeight = 56, ExpandedHeight = 440, CompactWidth = 310, ExpandedWidth = 720;
+    private QuickSettingsWindow? _quickSettings;
+    private const double CompactHeight = 58, ExpandedHeight = 452, CompactWidth = 318, ExpandedWidth = 730;
 
     public MainWindow()
     {
         InitializeComponent();
         _settings = AppSettings.Load();
-        Topmost = _settings.AlwaysOnTop;
-        Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
         _registry.Register(new HomeModule());
         _registry.Register(new SystemModule());
         _registry.Register(new NotesModule());
+        ApplySettings();
         BuildNavigation();
         _clockTimer.Tick += (_, _) => UpdateClock();
         _clockTimer.Start();
@@ -56,24 +57,40 @@ public partial class MainWindow : Window
         Clock.Visibility = _settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void ApplySettings()
+    {
+        Topmost = _settings.AlwaysOnTop;
+        Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
+        var palette = ThemeService.Get(_settings);
+        Capsule.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Clamp(_settings.IslandOpacity / 100 * 255, 0, 255), palette.Capsule.R, palette.Capsule.G, palette.Capsule.B));
+        Capsule.BorderBrush = new SolidColorBrush(palette.Border);
+        StatusDot.Fill = new SolidColorBrush(palette.Accent);
+        LayoutText.Foreground = new SolidColorBrush(palette.Accent);
+        CapsuleShadow.Color = palette.Accent;
+        CapsuleShadow.Opacity = _settings.GlowEnabled ? 0.22 : 0;
+        UpdateClock();
+    }
+
     private void BuildNavigation()
     {
         Navigation.Children.Clear();
         foreach (var module in _registry.All)
         {
+            if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
+            if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
             var button = new Button
             {
-                Content = module.Info.Symbol + "   " + module.Info.Title,
+                Content = module.Info.Symbol + "    " + module.Info.Title,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 0, 0, 7),
-                Padding = new Thickness(11, 10, 8, 10),
-                Background = module.Info.Id == _activeModule ? new SolidColorBrush(Color.FromRgb(54,46,72)) : new SolidColorBrush(Color.FromRgb(25,25,30)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(48,48,57))
+                Margin = new Thickness(0, 0, 0, 7), Padding = new Thickness(12, 11, 8, 11),
+                Background = new SolidColorBrush(module.Info.Id == _activeModule ? Color.FromRgb(55,46,76) : Color.FromRgb(25,25,31)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(48,48,58))
             };
             string id = module.Info.Id;
             button.Click += (_, _) => ShowModule(id);
             Navigation.Children.Add(button);
         }
+        if (!_registry.TryGet(_activeModule, out _) || (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule)) _activeModule = "home";
         ShowModule(_activeModule);
     }
 
@@ -84,10 +101,8 @@ public partial class MainWindow : Window
         ModuleContent.Content = module.CreateView(_settings, SaveSettings);
         foreach (Button button in Navigation.Children)
         {
-            string label = module.Info.Symbol + "   " + module.Info.Title;
-            button.Background = button.Content?.ToString() == label
-                ? new SolidColorBrush(Color.FromRgb(54,46,72))
-                : new SolidColorBrush(Color.FromRgb(25,25,30));
+            string label = module.Info.Symbol + "    " + module.Info.Title;
+            button.Background = new SolidColorBrush(button.Content?.ToString() == label ? Color.FromRgb(55,46,76) : Color.FromRgb(25,25,31));
         }
     }
 
@@ -102,64 +117,63 @@ public partial class MainWindow : Window
     private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
     {
         DependencyObject? parent = VisualTreeHelper.GetParent(child);
-        while (parent is not null)
-        {
-            if (parent is T result) return result;
-            parent = VisualTreeHelper.GetParent(parent);
-        }
+        while (parent is not null) { if (parent is T result) return result; parent = VisualTreeHelper.GetParent(parent); }
         return null;
     }
 
     private void SetExpanded(bool value, bool animate)
     {
         _expanded = value;
-        Width = value ? 760 : 430;
+        Width = 780;
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-        ExpandedView.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-        CompactView.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+        ExpandedView.Visibility = Visibility.Visible;
+        CompactView.Visibility = Visibility.Visible;
         double height = value ? ExpandedHeight : CompactHeight;
         double width = value ? ExpandedWidth : CompactWidth;
         double windowHeight = value ? ExpandedHeight + 10 : 66;
         if (!animate || !_settings.Animations)
         {
-            Height = windowHeight; Width = 760;
-            Capsule.Height = height; Capsule.Width = width;
-            ExpandedView.Opacity = value ? 1 : 0;
+            Height = windowHeight; Capsule.Height = height; Capsule.Width = width;
+            ExpandedView.Opacity = value ? 1 : 0; ExpandedView.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            CompactView.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
             return;
         }
+        if (value) { ExpandedView.Visibility = Visibility.Visible; ExpandedView.Opacity = 0; CompactView.Visibility = Visibility.Collapsed; }
+        else { CompactView.Visibility = Visibility.Visible; ExpandedView.Visibility = Visibility.Visible; }
         Animate(this, HeightProperty, windowHeight);
         Animate(Capsule, FrameworkElement.HeightProperty, height);
         Animate(Capsule, FrameworkElement.WidthProperty, width);
-        ExpandedView.BeginAnimation(OpacityProperty, new DoubleAnimation(value ? 0 : 1, value ? 1 : 0, TimeSpan.FromMilliseconds(280)));
+        var fade = new DoubleAnimation(value ? 0 : 1, value ? 1 : 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } };
+        if (!value) fade.Completed += (_, _) => ExpandedView.Visibility = Visibility.Collapsed;
+        ExpandedView.BeginAnimation(OpacityProperty, fade);
     }
 
     private static void Animate(FrameworkElement element, DependencyProperty property, double target)
     {
         double current = property == FrameworkElement.HeightProperty ? element.ActualHeight : element.ActualWidth;
-        element.BeginAnimation(property, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(320))
-        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+        element.BeginAnimation(property, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(360)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         var window = new SettingsWindow(_settings) { Owner = this };
-        if (window.ShowDialog() == true)
-        {
-            Topmost = _settings.AlwaysOnTop;
-            Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
-            SaveSettings(); UpdateClock();
-            BuildNavigation();
-        }
+        if (window.ShowDialog() == true) { ApplySettings(); SaveSettings(); BuildNavigation(); }
     }
 
-    private void Window_Deactivated(object sender, EventArgs e)
+    private void QuickSettings_Click(object sender, RoutedEventArgs e)
     {
-        // Deliberately keep the island open: it must not steal focus from the active app.
+        if (_quickSettings is { IsVisible: true }) { _quickSettings.Activate(); return; }
+        _quickSettings = new QuickSettingsWindow(_settings, () => { ApplySettings(); SaveSettings(); }) { Owner = this };
+        _quickSettings.Closed += (_, _) => _quickSettings = null;
+        _quickSettings.Show();
     }
+
+    private void Window_Deactivated(object sender, EventArgs e) { }
 
     protected override void OnClosed(EventArgs e)
     {
         _clockTimer.Stop();
+        _quickSettings?.Close();
         base.OnClosed(e);
     }
 }

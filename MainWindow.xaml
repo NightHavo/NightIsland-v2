@@ -1,38 +1,42 @@
 <Window x:Class="NightIsland.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="NIGHT ISLAND" Width="430" Height="66"
+        Title="NIGHT ISLAND" Width="780" Height="66"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         Loaded="Window_Loaded" Deactivated="Window_Deactivated">
     <Grid>
-        <Border x:Name="Capsule" Width="310" Height="56" Background="#F20B0B0E"
-                BorderBrush="#303B3B46" BorderThickness="1" CornerRadius="30"
+        <Border x:Name="Capsule" Width="318" Height="58" Background="#F20C0C10"
+                BorderBrush="#503B3B48" BorderThickness="1" CornerRadius="30"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 MouseLeftButtonUp="Capsule_Click">
-            <Grid Margin="20,10">
+            <Border.Effect><DropShadowEffect x:Name="CapsuleShadow" Color="#FF9B7DFF" BlurRadius="26" ShadowDepth="0" Opacity="0.18"/></Border.Effect>
+            <Grid Margin="21,11">
                 <Grid x:Name="CompactView">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <Ellipse Width="7" Height="7" Fill="#FFB8A2FF" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                    <TextBlock Grid.Column="1" Text="NIGHT ISLAND" Foreground="White" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="LayoutText" Grid.Column="2" Text="RU" Foreground="#FFB8A2FF" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,13,0"/>
-                    <TextBlock x:Name="Clock" Grid.Column="3" Foreground="White" FontSize="13" VerticalAlignment="Center"/>
+                    <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#FFB8A2FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="1" Text="NIGHT ISLAND" Foreground="#FFF7F6FA" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LayoutText" Grid.Column="2" Text="RU" Foreground="#FFB8A2FF" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="Clock" Grid.Column="3" Foreground="White" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"/>
                 </Grid>
                 <Grid x:Name="ExpandedView" Visibility="Collapsed" Opacity="0">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <Grid Margin="1,0,1,12">
-                        <TextBlock Text="NIGHT ISLAND" Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Grid Margin="1,0,1,13">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="#FFB8A2FF" Margin="0,0,9,0"/>
+                            <TextBlock Text="NIGHT ISLAND" Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="  /  CONTROL CENTER" Foreground="#FF777783" FontSize="9" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock x:Name="ExpandedClock" Foreground="#FFB8A2FF" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <Button x:Name="SettingsButton" Content="⚙" Padding="9,4" Click="Settings_Click" />
+                            <TextBlock x:Name="ExpandedClock" Foreground="#FFB8A2FF" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button Content="☷" ToolTip="Быстрые настройки" Padding="10,4" Margin="0,0,6,0" Click="QuickSettings_Click"/>
+                            <Button Content="⚙" ToolTip="Все настройки" Padding="10,4" Click="Settings_Click"/>
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                            <StackPanel x:Name="Navigation" Margin="0,0,12,0"/>
-                        </ScrollViewer>
-                        <Border Grid.Column="1" Background="#FF101014" BorderBrush="#FF292930" BorderThickness="1" CornerRadius="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="142"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel x:Name="Navigation" Margin="0,0,12,0"/>
+                        <Border Grid.Column="1" Background="#D9121218" BorderBrush="#283C3C48" BorderThickness="1" CornerRadius="17">
                             <ScrollViewer VerticalScrollBarVisibility="Auto"><ContentControl x:Name="ModuleContent"/></ScrollViewer>
                         </Border>
                     </Grid>

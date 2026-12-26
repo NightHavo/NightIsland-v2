@@ -9,11 +9,17 @@ public sealed class AppSettings
     public bool Animations { get; set; } = true;
     public bool ShowClock { get; set; } = true;
     public bool ShowKeyboardLayout { get; set; } = true;
-    public bool StartExpanded { get; set; } = false;
+    public bool StartExpanded { get; set; }
     public double IslandScale { get; set; } = 1.0;
-    public string AccentColor { get; set; } = "#B8A2FF";
+    public string Theme { get; set; } = "Obsidian";
+    public double IslandOpacity { get; set; } = 96;
+    public bool GlowEnabled { get; set; } = true;
+    public bool ShowSystemModule { get; set; } = true;
+    public bool ShowNotesModule { get; set; } = true;
+    public bool ShowNotifications { get; set; } = true;
+    public bool ShowDownloadStatus { get; set; } = true;
     public string NoteText { get; set; } = "";
-    public bool LaunchAtStartup { get; set; } = false;
+    public bool LaunchAtStartup { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public static string FolderPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NIGHT ISLAND");

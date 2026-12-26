@@ -1,0 +1,29 @@
+<Window x:Class="NightIsland.QuickSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Быстрые настройки" Width="310" Height="390" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" WindowStyle="ToolWindow"
+        Background="#FF101015" Foreground="#FFF4F3F8" Topmost="True">
+    <Border Background="#FF111116" BorderBrush="#FF444450" BorderThickness="1" CornerRadius="18" Padding="18">
+        <StackPanel>
+            <TextBlock Text="QUICK CONTROLS" Foreground="#FF9696A2" FontSize="9" FontWeight="Bold"/>
+            <TextBlock Text="Быстрые настройки" FontSize="19" FontWeight="SemiBold" Margin="0,6,0,16"/>
+            <Border Background="#FF1A1A22" BorderBrush="#FF30303A" BorderThickness="1" CornerRadius="13" Padding="13">
+                <StackPanel>
+                    <CheckBox x:Name="TopmostCheck" Content="Поверх окон" Checked="QuickChanged" Unchecked="QuickChanged"/>
+                    <CheckBox x:Name="ClockCheck" Content="Часы на острове" Checked="QuickChanged" Unchecked="QuickChanged"/>
+                    <CheckBox x:Name="LayoutCheck" Content="Индикатор RU / EN" Checked="QuickChanged" Unchecked="QuickChanged"/>
+                    <CheckBox x:Name="GlowCheck" Content="Мягкое свечение" Checked="QuickChanged" Unchecked="QuickChanged"/>
+                    <CheckBox x:Name="AnimationsCheck" Content="Анимации" Checked="QuickChanged" Unchecked="QuickChanged"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="ТЕМА" Foreground="#FF9696A2" FontSize="9" FontWeight="Bold" Margin="1,17,0,8"/>
+            <UniformGrid Columns="3">
+                <RadioButton x:Name="ObsidianRadio" GroupName="QuickTheme" Content="Obsidian" Foreground="White" Checked="QuickChanged"/>
+                <RadioButton x:Name="VioletRadio" GroupName="QuickTheme" Content="Violet" Foreground="White" Checked="QuickChanged"/>
+                <RadioButton x:Name="FrostRadio" GroupName="QuickTheme" Content="Frost" Foreground="White" Checked="QuickChanged"/>
+            </UniformGrid>
+            <Button Content="Открыть все настройки  ↗" Background="#FF594A78" BorderBrush="#FF806AB0" Margin="0,20,0,0" Click="OpenSettings_Click"/>
+        </StackPanel>
+    </Border>
+</Window>
