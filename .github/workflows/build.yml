@@ -21,7 +21,7 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Build application
-        run: dotnet publish NightIsland.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+        run: dotnet publish NightIsland.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
