@@ -393,24 +393,34 @@ private void ApplySettings()
         if (_quickSettings is { IsVisible: true })
         {
             _quickSettings.Activate();
-            return;
-        }
-
-        _quickSettings = new QuickSettingsWindow(
-            _settings,
-            () =>
-            {
-                ApplySettings();
-                SaveSettings();
-            })
-        {
-            Owner = this
-        };
-
-        _quickSettings.Closed += (_, _) => _quickSettings = null;
-
-        _quickSettings.Show();
+            
+private void QuickSettings_Click(object sender, RoutedEventArgs e)
+{
+    if (_quickSettings is { IsVisible: true })
+    {
+        _quickSettings.Activate();
+        return;
     }
+
+    _quickSettings = new QuickSettingsWindow(
+        _settings,
+        () =>
+        {
+            ApplySettings();
+            SaveSettings();
+
+            // Пересоздаём активный модуль с новой палитрой.
+            ShowModule(_activeModule);
+        })
+    {
+        Owner = this
+    };
+
+    _quickSettings.Closed += (_, _) => _quickSettings = null;
+
+    _quickSettings.Show();
+}
+
 
     private void Window_Deactivated(object sender, EventArgs e)
     {
