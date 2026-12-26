@@ -81,6 +81,7 @@ public partial class MainWindow : Window
             if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
             if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
             if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
+            if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
             var button = new Button
             {
                 Content = module.Info.Symbol + "    " + module.Info.Title,
@@ -93,7 +94,14 @@ public partial class MainWindow : Window
             button.Click += (_, _) => ShowModule(id);
             Navigation.Children.Add(button);
         }
-        if (!_registry.TryGet(_activeModule, out _) || (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule)) _activeModule = "home";
+        if (!_registry.TryGet(_activeModule, out _) ||
+    (_activeModule == "system" && !_settings.ShowSystemModule) ||
+    (_activeModule == "notes" && !_settings.ShowNotesModule) ||
+    (_activeModule == "music" && !_settings.ShowMusicModule) ||
+    (_activeModule == "focus" && !_settings.ShowFocusModule))
+{
+    _activeModule = "home";
+} (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule)) _activeModule = "home";
         ShowModule(_activeModule);
     }
 
