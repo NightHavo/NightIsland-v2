@@ -30,6 +30,7 @@ public partial class MainWindow : Window
         _registry.Register(new NotesModule());
         _registry.Register(new MediaModule());
         _registry.Register(new FocusModule());
+_registry.Register(new QuickLauncherModule());
         ApplySettings();
         BuildNavigation();
         _clockTimer.Tick += (_, _) => UpdateClock();
@@ -78,6 +79,8 @@ public partial class MainWindow : Window
         Navigation.Children.Clear();
         foreach (var module in _registry.All)
         {
+            if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
+if (module.Info.Id == "launcher" && !_settings.ShowQuickLauncherModule) continue;
             if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
             if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
             if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
@@ -98,7 +101,11 @@ public partial class MainWindow : Window
     (_activeModule == "system" && !_settings.ShowSystemModule) ||
     (_activeModule == "notes" && !_settings.ShowNotesModule) ||
     (_activeModule == "music" && !_settings.ShowMusicModule) ||
-    (_activeModule == "focus" && !_settings.ShowFocusModule))
+    (_activeModule == "focus" && !_settings.ShowFocusModule) ||
+    (_activeModule == "launcher" && !_settings.ShowQuickLauncherModule))
+{
+    _activeModule = "home";
+}
 {
     _activeModule = "home";
 } (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule)) _activeModule = "home";
