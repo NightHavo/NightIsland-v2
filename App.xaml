@@ -1,6 +1,7 @@
 <Application x:Class="NightIsland.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
     <Application.Resources>
         <SolidColorBrush x:Key="TextBrush" Color="#FFF4F3F8" />
         <SolidColorBrush x:Key="MutedBrush" Color="#FF92929F" />
