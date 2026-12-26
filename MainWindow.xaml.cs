@@ -74,7 +74,8 @@ _registry.Register(new QuickLauncherModule());
         UpdateClock();
     }
 
-    private void BuildNavigation()
+    
+private void BuildNavigation()
 {
     Navigation.Children.Clear();
 
@@ -87,27 +88,32 @@ _registry.Register(new QuickLauncherModule());
         if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
 
         var button = new Button
-                Content = module.Info.Symbol + "    " + module.Info.Title,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 0, 0, 7), Padding = new Thickness(12, 11, 8, 11),
-                Background = new SolidColorBrush(module.Info.Id == _activeModule ? Color.FromRgb(55,46,76) : Color.FromRgb(25,25,31)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(48,48,58))
-            };
-            string id = module.Info.Id;
-            button.Click += (_, _) => ShowModule(id);
-            Navigation.Children.Add(button);
-        }
-        if (!_registry.TryGet(_activeModule, out _) ||
-    (_activeModule == "system" && !_settings.ShowSystemModule) ||
-    (_activeModule == "notes" && !_settings.ShowNotesModule) ||
-    (_activeModule == "music" && !_settings.ShowMusicModule) ||
-    (_activeModule == "focus" && !_settings.ShowFocusModule) ||
-    (_activeModule == "launcher" && !_settings.ShowQuickLauncherModule))
-{
-    _activeModule = "home";
-}
-{
-    _activeModule = "home";
+        {
+            Content = module.Info.Symbol + "    " + module.Info.Title,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 0, 0, 7),
+            Padding = new Thickness(12, 11, 8, 11),
+            Background = new SolidColorBrush(
+                module.Info.Id == _activeModule
+                    ? Color.FromRgb(55, 46, 76)
+                    : Color.FromRgb(25, 25, 31)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(48, 48, 58))
+        };
+
+        string id = module.Info.Id;
+        button.Click += (_, _) => ShowModule(id);
+        Navigation.Children.Add(button);
+    }
+
+    if (!_registry.TryGet(_activeModule, out _) ||
+        (_activeModule == "system" && !_settings.ShowSystemModule) ||
+        (_activeModule == "notes" && !_settings.ShowNotesModule) ||
+        (_activeModule == "music" && !_settings.ShowMusicModule) ||
+        (_activeModule == "focus" && !_settings.ShowFocusModule) ||
+        (_activeModule == "launcher" && !_settings.ShowQuickLauncherModule))
+    {
+        _activeModule = "home";
+    }
 } (_activeModule == "system" && !_settings.ShowSystemModule) || (_activeModule == "notes" && !_settings.ShowNotesModule) || (_activeModule == "music" && !_settings.ShowMusicModule)) _activeModule = "home";
         ShowModule(_activeModule);
     }
