@@ -31,6 +31,14 @@ public partial class MainWindow : Window
     private const double CompactWidth = 318;
     private const double ExpandedWidth = 730;
 
+    private bool IsLightTheme =>
+        _settings.Theme == "Standard";
+
+    private Brush MainTextBrush =>
+        IsLightTheme
+            ? new SolidColorBrush(Color.FromRgb(30, 30, 40))
+            : Brushes.White;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -122,9 +130,13 @@ public partial class MainWindow : Window
         StatusDot.Fill = new SolidColorBrush(palette.Accent);
         LayoutText.Foreground = new SolidColorBrush(palette.Accent);
 
+        Clock.Foreground = MainTextBrush;
+        ExpandedClock.Foreground = new SolidColorBrush(palette.Accent);
+
         CapsuleShadow.Color = palette.Accent;
         CapsuleShadow.Opacity = _settings.GlowEnabled ? 0.22 : 0;
 
+        ApplyNavigationStyles();
         UpdateClock();
     }
 
@@ -152,20 +164,13 @@ public partial class MainWindow : Window
 
             var button = new Button
             {
+                Tag = module.Info.Id,
                 Content = module.Info.Symbol + "    " + module.Info.Title,
-
                 HorizontalContentAlignment = HorizontalAlignment.Left,
-
                 Margin = new Thickness(0, 0, 0, 7),
                 Padding = new Thickness(12, 11, 8, 11),
-
-                Background = new SolidColorBrush(
-                    module.Info.Id == _activeModule
-                        ? Color.FromRgb(55, 46, 76)
-                        : Color.FromRgb(25, 25, 31)),
-
-                BorderBrush = new SolidColorBrush(
-                    Color.FromRgb(48, 48, 58))
+                Foreground = MainTextBrush,
+                BorderThickness = new Thickness(1)
             };
 
             string id = module.Info.Id;
@@ -182,6 +187,23 @@ public partial class MainWindow : Window
         }
 
         ShowModule(_activeModule);
+        ApplyNavigationStyles();
+    }
+
+    private void ApplyNavigationStyles()
+    {
+        var palette = ThemeService.Get(_settings);
+
+        foreach (Button button in Navigation.Children)
+        {
+            bool selected = button.Tag?.ToString() == _activeModule;
+
+            button.Background = new SolidColorBrush(
+                selected ? palette.AccentSoft : palette.SurfaceRaised);
+
+            button.BorderBrush = new SolidColorBrush(palette.Border);
+            button.Foreground = MainTextBrush;
+        }
     }
 
     private void ShowModule(string id)
@@ -198,15 +220,7 @@ public partial class MainWindow : Window
             _settings,
             SaveSettings);
 
-        foreach (Button button in Navigation.Children)
-        {
-            string label = module.Info.Symbol + "    " + module.Info.Title;
-
-            button.Background = new SolidColorBrush(
-                button.Content?.ToString() == label
-                    ? Color.FromRgb(55, 46, 76)
-                    : Color.FromRgb(25, 25, 31));
-        }
+        ApplyNavigationStyles();
     }
 
     private void SaveSettings()
@@ -386,7 +400,6 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _clockTimer.Stop();
-
         _quickSettings?.Close();
 
         base.OnClosed(e);
