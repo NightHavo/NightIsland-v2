@@ -105,40 +105,58 @@ public partial class MainWindow : Window
             : Visibility.Collapsed;
     }
 
-    private void ApplySettings()
-    {
-        Topmost = _settings.AlwaysOnTop;
+    
+private void ApplySettings()
+{
+    Topmost = _settings.AlwaysOnTop;
 
-        Capsule.LayoutTransform = new ScaleTransform(
-            _settings.IslandScale,
-            _settings.IslandScale);
+    Capsule.LayoutTransform = new ScaleTransform(
+        _settings.IslandScale,
+        _settings.IslandScale);
 
-        var palette = ThemeService.Get(_settings);
+    var palette = ThemeService.Get(_settings);
 
-        Capsule.Background = new SolidColorBrush(
-            Color.FromArgb(
-                (byte)Math.Clamp(
-                    _settings.IslandOpacity / 100 * 255,
-                    0,
-                    255),
-                palette.Capsule.R,
-                palette.Capsule.G,
-                palette.Capsule.B));
+    var mainText = IsLightTheme
+        ? new SolidColorBrush(Color.FromRgb(30, 30, 40))
+        : Brushes.White;
 
-        Capsule.BorderBrush = new SolidColorBrush(palette.Border);
+    var mutedText = new SolidColorBrush(palette.TextMuted);
+    var accent = new SolidColorBrush(palette.Accent);
 
-        StatusDot.Fill = new SolidColorBrush(palette.Accent);
-        LayoutText.Foreground = new SolidColorBrush(palette.Accent);
+    Capsule.Background = new SolidColorBrush(
+        Color.FromArgb(
+            (byte)Math.Clamp(
+                _settings.IslandOpacity / 100 * 255,
+                0,
+                255),
+            palette.Capsule.R,
+            palette.Capsule.G,
+            palette.Capsule.B));
 
-        Clock.Foreground = MainTextBrush;
-        ExpandedClock.Foreground = new SolidColorBrush(palette.Accent);
+    Capsule.BorderBrush = new SolidColorBrush(palette.Border);
 
-        CapsuleShadow.Color = palette.Accent;
-        CapsuleShadow.Opacity = _settings.GlowEnabled ? 0.22 : 0;
+    StatusDot.Fill = accent;
+    LayoutText.Foreground = accent;
+    Clock.Foreground = mainText;
 
-        ApplyNavigationStyles();
-        UpdateClock();
-    }
+    ExpandedStatusDot.Fill = accent;
+    ExpandedTitle.Foreground = mainText;
+    ControlCenterLabel.Foreground = mutedText;
+    ExpandedClock.Foreground = accent;
+
+    ModulePanel.Background = new SolidColorBrush(palette.Surface);
+    ModulePanel.BorderBrush = new SolidColorBrush(palette.Border);
+
+    CapsuleShadow.Color = palette.Accent;
+    CapsuleShadow.Opacity =
+        _settings.GlowEnabled && _settings.Theme != "Midnight"
+            ? 0.22
+            : 0;
+
+    ApplyNavigationStyles();
+    UpdateClock();
+}
+
 
     private bool IsModuleEnabled(string id)
     {
