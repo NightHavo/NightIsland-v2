@@ -75,18 +75,18 @@ _registry.Register(new QuickLauncherModule());
     }
 
     private void BuildNavigation()
+{
+    Navigation.Children.Clear();
+
+    foreach (var module in _registry.All)
     {
-        Navigation.Children.Clear();
-        foreach (var module in _registry.All)
-        {
-            if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
-if (module.Info.Id == "launcher" && !_settings.ShowQuickLauncherModule) continue;
-            if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
-            if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
-            if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
-            if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
-            var button = new Button
-            {
+        if (module.Info.Id == "focus" && !_settings.ShowFocusModule) continue;
+        if (module.Info.Id == "launcher" && !_settings.ShowQuickLauncherModule) continue;
+        if (module.Info.Id == "system" && !_settings.ShowSystemModule) continue;
+        if (module.Info.Id == "notes" && !_settings.ShowNotesModule) continue;
+        if (module.Info.Id == "music" && !_settings.ShowMusicModule) continue;
+
+        var button = new Button
                 Content = module.Info.Symbol + "    " + module.Info.Title,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Margin = new Thickness(0, 0, 0, 7), Padding = new Thickness(12, 11, 8, 11),
