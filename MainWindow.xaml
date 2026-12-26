@@ -1,0 +1,24 @@
+
+<Window x:Class="NightIsland.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NIGHT ISLAND"
+        Width="400" Height="200"
+        WindowStartupLocation="CenterScreen"
+        Background="#101014"
+        Foreground="White">
+    <Grid>
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <TextBlock Text="NIGHT ISLAND"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="V2 — System online"
+                       FontSize="13"
+                       Foreground="#9999A5"
+                       Margin="0,12,0,0"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>
