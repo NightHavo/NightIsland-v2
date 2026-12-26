@@ -115,6 +115,7 @@ private void ApplySettings()
         _settings.IslandScale);
 
     var palette = ThemeService.Get(_settings);
+    ModuleUi.SetPalette(palette, IsLightTheme);
 
     var mainText = IsLightTheme
         ? new SolidColorBrush(Color.FromRgb(30, 30, 40))
