@@ -18,7 +18,7 @@
                 Width="300"
                 Height="54"
                 Background="#F20A0A0C"
-                BorderBrush="#303FFFFFF"
+                BorderBrush="#30FFFFFF"
                 BorderThickness="1"
                 CornerRadius="30"
                 HorizontalAlignment="Center"
