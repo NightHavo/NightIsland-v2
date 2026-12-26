@@ -1,9 +1,12 @@
 
+using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Input;
 using NightIsland.Core;
+using NightIsland.Services;
 
 namespace NightIsland.Modules;
 
@@ -14,9 +17,22 @@ public sealed class QuickLauncherModule : IIslandModule
 
     public UIElement CreateView(AppSettings settings, Action settingsChanged)
     {
+        var palette = ThemeService.Get(settings);
+        bool light = settings.Theme == "Standard";
+
+        Brush mainText = light
+            ? new SolidColorBrush(Color.FromRgb(30, 30, 40))
+            : Brushes.White;
+
+        Brush mutedText = new SolidColorBrush(palette.TextMuted);
+        Brush accent = new SolidColorBrush(palette.Accent);
+        Brush surface = new SolidColorBrush(palette.SurfaceRaised);
+        Brush border = new SolidColorBrush(palette.Border);
+
         var panel = ModuleUi.Panel();
 
         panel.Children.Add(ModuleUi.Heading("Quick Launcher"));
+
         panel.Children.Add(ModuleUi.Subtitle(
             "Запускай приложения, открывай сайты и файлы."));
 
@@ -25,10 +41,11 @@ public sealed class QuickLauncherModule : IIslandModule
             Height = 42,
             Padding = new Thickness(12, 10, 12, 10),
             FontSize = 13,
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromRgb(25, 25, 31)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(65, 65, 77)),
-            CaretBrush = Brushes.White,
+            Foreground = mainText,
+            Background = surface,
+            BorderBrush = border,
+            BorderThickness = new Thickness(1),
+            CaretBrush = accent,
             ToolTip = "Название приложения, адрес сайта или путь к файлу"
         };
 
@@ -37,7 +54,7 @@ public sealed class QuickLauncherModule : IIslandModule
         var status = new TextBlock
         {
             Text = "Например: notepad, calc или https://google.com",
-            Foreground = new SolidColorBrush(Color.FromRgb(145, 145, 155)),
+            Foreground = mutedText,
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(2, 8, 0, 12)
@@ -57,28 +74,17 @@ public sealed class QuickLauncherModule : IIslandModule
 
             try
             {
-                if (Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
-                    (uri.Scheme == Uri.UriSchemeHttp ||
-                     uri.Scheme == Uri.UriSchemeHttps))
+                Process.Start(new ProcessStartInfo(target)
                 {
-                    Process.Start(new ProcessStartInfo(target)
-                    {
-                        UseShellExecute = true
-                    });
-                }
-                else
-                {
-                    Process.Start(new ProcessStartInfo(target)
-                    {
-                        UseShellExecute = true
-                    });
-                }
+                    UseShellExecute = true
+                });
 
                 status.Text = "Команда отправлена на запуск.";
             }
             catch
             {
-                status.Text = "Не удалось открыть. Проверь название или путь.";
+                status.Text =
+                    "Не удалось открыть. Проверь название или путь.";
             }
         }
 
@@ -88,16 +94,17 @@ public sealed class QuickLauncherModule : IIslandModule
             Height = 38,
             Width = 120,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Background = new SolidColorBrush(Color.FromRgb(83, 65, 120)),
-            Foreground = Brushes.White,
+            Background = accent,
+            Foreground = light ? Brushes.White : Brushes.Black,
             BorderThickness = new Thickness(0),
             Margin = new Thickness(0, 0, 0, 20)
         };
 
         launchButton.Click += (_, _) => Launch(input.Text);
+
         input.KeyDown += (_, e) =>
         {
-            if (e.Key == System.Windows.Input.Key.Enter)
+            if (e.Key == Key.Enter)
                 Launch(input.Text);
         };
 
@@ -121,12 +128,14 @@ public sealed class QuickLauncherModule : IIslandModule
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(12, 5, 12, 5),
                 Margin = new Thickness(0, 4, 0, 4),
-                Background = new SolidColorBrush(Color.FromRgb(25, 25, 31)),
-                Foreground = Brushes.White,
-                BorderBrush = new SolidColorBrush(Color.FromRgb(48, 48, 58))
+                Background = surface,
+                Foreground = mainText,
+                BorderBrush = border,
+                BorderThickness = new Thickness(1)
             };
 
             string target = preset.Item2;
+
             button.Click += (_, _) => Launch(target);
 
             panel.Children.Add(button);
