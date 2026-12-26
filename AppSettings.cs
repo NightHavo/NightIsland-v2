@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool GlowEnabled { get; set; } = true;
     public bool ShowSystemModule { get; set; } = true;
     public bool ShowNotesModule { get; set; } = true;
+    public bool ShowMusicModule { get; set; } = true;
     public bool ShowNotifications { get; set; } = true;
     public bool ShowDownloadStatus { get; set; } = true;
     public string NoteText { get; set; } = "";

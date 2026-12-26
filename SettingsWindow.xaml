@@ -28,7 +28,7 @@
                     <Button x:Name="AdvancedNav" Style="{StaticResource NavButton}" Content="⌘    Дополнительно" Click="Advanced_Click"/>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Background="#FF19191F" BorderBrush="#FF2C2C35" BorderThickness="1" CornerRadius="13" Padding="13" Margin="0,18,0,0">
-                    <StackPanel><TextBlock Text="NIGHT ISLAND" FontSize="10" FontWeight="Bold"/><TextBlock Text="Desktop companion · 0.3" Foreground="#FF888894" FontSize="10" Margin="0,5,0,0"/></StackPanel>
+                    <StackPanel><TextBlock Text="NIGHT ISLAND" FontSize="10" FontWeight="Bold"/><TextBlock Text="Desktop companion · 0.4" Foreground="#FF888894" FontSize="10" Margin="0,5,0,0"/></StackPanel>
                 </Border>
             </DockPanel>
         </Border>
@@ -59,7 +59,7 @@
                     </StackPanel>
                     <StackPanel x:Name="ModulesPage" Visibility="Collapsed">
                         <TextBlock Text="Модули" FontSize="27" FontWeight="SemiBold"/><TextBlock Text="Выбери, какие разделы показывать в центре управления." Style="{StaticResource Hint}" Margin="0,6,0,24"/>
-                        <Border Background="#FF17171D" BorderBrush="#FF2B2B35" BorderThickness="1" CornerRadius="16" Padding="20"><StackPanel><TextBlock Text="Доступные модули" Style="{StaticResource SectionTitle}"/><CheckBox x:Name="SystemModuleCheck" Content="Система — загрузка CPU и оперативной памяти"/><CheckBox x:Name="NotesModuleCheck" Content="Заметки — локальный блокнот"/><Border Background="#FF202027" CornerRadius="10" Padding="12" Margin="0,14,0,0"><TextBlock Text="Музыка, уведомления, загрузки и быстрые действия появятся в следующих обновлениях." Foreground="#FF9A9AA6" FontSize="11" TextWrapping="Wrap"/></Border></StackPanel></Border>
+                        <Border Background="#FF17171D" BorderBrush="#FF2B2B35" BorderThickness="1" CornerRadius="16" Padding="20"><StackPanel><TextBlock Text="Доступные модули" Style="{StaticResource SectionTitle}"/><CheckBox x:Name="SystemModuleCheck" Content="Система — загрузка CPU и оперативной памяти"/><CheckBox x:Name="NotesModuleCheck" Content="Заметки — локальный блокнот"/><CheckBox x:Name="MusicModuleCheck" Content="Музыка — управление воспроизведением Windows"/><Border Background="#FF202027" CornerRadius="10" Padding="12" Margin="0,14,0,0"><TextBlock Text="Музыка управляет приложениями, поддерживающими системные медиа-сеансы Windows. Уведомления и загрузки подключим отдельно." Foreground="#FF9A9AA6" FontSize="11" TextWrapping="Wrap"/></Border></StackPanel></Border>
                     </StackPanel>
                     <StackPanel x:Name="NotificationsPage" Visibility="Collapsed">
                         <TextBlock Text="Уведомления" FontSize="27" FontWeight="SemiBold"/><TextBlock Text="Выбери события, которые смогут появляться на острове." Style="{StaticResource Hint}" Margin="0,6,0,24"/>

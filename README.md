@@ -1,25 +1,17 @@
-# NIGHT ISLAND · 0.3 UI Refresh
+# NIGHT ISLAND v0.4
 
-A standalone WPF Dynamic Island-style desktop companion for Windows 10/11, built on .NET 8.
+NIGHT ISLAND is a compact WPF desktop companion for Windows.
 
-## What's included
-- Redesigned dark-glass island with a soft accent glow.
-- Separate full settings center with sidebar navigation: General, Appearance, Modules, Notifications, Advanced.
-- Quick settings window accessible directly from the expanded island.
-- Three visual themes: Obsidian, Violet, Frost.
-- Adjustable island opacity and scale, glow and animation toggles.
-- Module visibility settings for System and Notes.
-- Local JSON settings and notes in `%APPDATA%\NIGHT ISLAND`.
-- Existing Home, System monitor (CPU/RAM), and Notes modules.
+## v0.4
+- Windows Media Session integration: current track, artist, album art, playback state, timeline, play/pause, previous and next.
+- New Music module, configurable from Settings → Modules.
+- Refined Home dashboard and theme-aware accent styling.
+- Battery status in the System module on devices that expose a battery.
+- Preserves local settings in `%APPDATA%\NIGHT ISLAND\settings.json`.
+- Keeps `StartupUri="MainWindow.xaml"` so WPF opens the island on launch.
 
 ## Build
-Run on Windows with .NET 8 SDK:
-
-```powershell
-dotnet publish NightIsland.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false
-```
-
-Keep the complete `publish` directory together when launching the app.
+The GitHub Actions workflow publishes a self-contained Windows x64 build. Download the complete `NIGHT-ISLAND-v0.4` artifact, not only the EXE, because the project is published with `PublishSingleFile=false`.
 
 ## Notes
-The startup-with-Windows option is currently a reserved preference; actual startup registration is intentionally not enabled yet. Notification and download switches are prepared for their future Windows services. The settings and note content stay local to the current Windows user profile.
+Music controls use the Windows Global System Media Transport Controls API. A player must publish a Windows media session for its track and controls to appear. Availability of album art and skip controls depends on the player.

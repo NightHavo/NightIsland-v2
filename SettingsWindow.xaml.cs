@@ -36,6 +36,7 @@ public partial class SettingsWindow : Window
         ScaleSlider.Value = _settings.IslandScale;
         SystemModuleCheck.IsChecked = _settings.ShowSystemModule;
         NotesModuleCheck.IsChecked = _settings.ShowNotesModule;
+        MusicModuleCheck.IsChecked = _settings.ShowMusicModule;
         NotificationsCheck.IsChecked = _settings.ShowNotifications;
         DownloadsCheck.IsChecked = _settings.ShowDownloadStatus;
         _selectedTheme = _settings.Theme;
@@ -86,6 +87,7 @@ public partial class SettingsWindow : Window
         _settings.Theme = _selectedTheme;
         _settings.ShowSystemModule = SystemModuleCheck.IsChecked == true;
         _settings.ShowNotesModule = NotesModuleCheck.IsChecked == true;
+        _settings.ShowMusicModule = MusicModuleCheck.IsChecked == true;
         _settings.ShowNotifications = NotificationsCheck.IsChecked == true;
         _settings.ShowDownloadStatus = DownloadsCheck.IsChecked == true;
         DialogResult = true;
