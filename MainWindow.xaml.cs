@@ -1,153 +1,165 @@
-
-using System;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using NightIsland.Core;
+using NightIsland.Modules;
 
 namespace NightIsland;
 
 public partial class MainWindow : Window
 {
-    private readonly DispatcherTimer _timer = new();
-    private bool _isExpanded;
-    private AppSettings _settings;
-
-    private const double CompactHeight = 54;
-    private const double ExpandedHeight = 150;
-    private const double CompactWidth = 300;
-    private const double ExpandedWidth = 360;
-
-    private readonly TimeSpan AnimationDuration =
-        TimeSpan.FromMilliseconds(350);
+    private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly AppSettings _settings;
+    private readonly ModuleRegistry _registry = new();
+    private bool _expanded;
+    private string _activeModule = "home";
+    private const double CompactHeight = 56, ExpandedHeight = 440, CompactWidth = 310, ExpandedWidth = 720;
 
     public MainWindow()
     {
         InitializeComponent();
-
-        _settings = SettingsStore.Load();
+        _settings = AppSettings.Load();
         Topmost = _settings.AlwaysOnTop;
-
-        _timer.Interval = TimeSpan.FromSeconds(1);
-        _timer.Tick += (_, _) => UpdateClock();
-        _timer.Start();
+        Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
+        _registry.Register(new HomeModule());
+        _registry.Register(new SystemModule());
+        _registry.Register(new NotesModule());
+        BuildNavigation();
+        _clockTimer.Tick += (_, _) => UpdateClock();
+        _clockTimer.Start();
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
-        Top = 8;
-
+        Top = 7;
         UpdateClock();
+        if (_settings.StartExpanded) SetExpanded(true, false);
     }
 
     private void UpdateClock()
     {
-        Clock.Text = DateTime.Now.ToString("HH:mm");
-        DateText.Text = DateTime.Now.ToString("dddd, dd MMMM");
-
-        Clock.Visibility = _settings.ShowClock
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        var now = DateTime.Now;
+        Clock.Text = now.ToString("HH:mm");
+        ExpandedClock.Text = now.ToString("dddd, dd MMMM · HH:mm", CultureInfo.GetCultureInfo("ru-RU"));
+        try
+        {
+            var lang = InputLanguageManager.Current.CurrentInputLanguage?.TwoLetterISOLanguageName.ToUpperInvariant();
+            LayoutText.Text = string.IsNullOrWhiteSpace(lang) ? "—" : lang;
+        }
+        catch { LayoutText.Text = "—"; }
+        LayoutText.Visibility = _settings.ShowKeyboardLayout ? Visibility.Visible : Visibility.Collapsed;
+        Clock.Visibility = _settings.ShowClock ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Animate(
-        FrameworkElement element,
-        DependencyProperty property,
-        double target)
+    private void BuildNavigation()
     {
-        if (!_settings.Animations)
+        Navigation.Children.Clear();
+        foreach (var module in _registry.All)
         {
-            element.BeginAnimation(property, null);
-
-            if (property == HeightProperty)
-                element.Height = target;
-            else
-                element.Width = target;
-
-            return;
-        }
-
-        double current = property == HeightProperty
-            ? element.ActualHeight
-            : element.ActualWidth;
-
-        var animation = new DoubleAnimation(
-            current,
-            target,
-            AnimationDuration)
-        {
-            EasingFunction = new QuadraticEase
+            var button = new Button
             {
-                EasingMode = EasingMode.EaseInOut
-            }
-        };
-
-        element.BeginAnimation(property, animation);
-    }
-
-    private void Capsule_Click(
-        object sender,
-        MouseButtonEventArgs e)
-    {
-        if (e.OriginalSource is System.Windows.Controls.Button)
-            return;
-
-        _isExpanded = !_isExpanded;
-
-        if (_isExpanded)
-        {
-            ExpandedView.Visibility = Visibility.Visible;
-            CompactView.Visibility = Visibility.Visible;
-
-            Animate(this, HeightProperty, 160);
-            Animate(Capsule, HeightProperty, ExpandedHeight);
-            Animate(Capsule, WidthProperty, ExpandedWidth);
-
-            CompactView.BeginAnimation(
-                OpacityProperty,
-                new DoubleAnimation(1, 0, AnimationDuration));
-
-            ExpandedView.BeginAnimation(
-                OpacityProperty,
-                new DoubleAnimation(0, 1, AnimationDuration));
-        }
-        else
-        {
-            Animate(this, HeightProperty, 64);
-            Animate(Capsule, HeightProperty, CompactHeight);
-            Animate(Capsule, WidthProperty, CompactWidth);
-
-            var fadeOut = new DoubleAnimation(
-                1, 0, AnimationDuration);
-
-            fadeOut.Completed += (_, _) =>
-            {
-                ExpandedView.Visibility = Visibility.Collapsed;
-                CompactView.Visibility = Visibility.Visible;
-
-                CompactView.BeginAnimation(
-                    OpacityProperty,
-                    new DoubleAnimation(0, 1, AnimationDuration));
+                Content = module.Info.Symbol + "   " + module.Info.Title,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 0, 0, 7),
+                Padding = new Thickness(11, 10, 8, 10),
+                Background = module.Info.Id == _activeModule ? new SolidColorBrush(Color.FromRgb(54,46,72)) : new SolidColorBrush(Color.FromRgb(25,25,30)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(48,48,57))
             };
+            string id = module.Info.Id;
+            button.Click += (_, _) => ShowModule(id);
+            Navigation.Children.Add(button);
+        }
+        ShowModule(_activeModule);
+    }
 
-            ExpandedView.BeginAnimation(OpacityProperty, fadeOut);
+    private void ShowModule(string id)
+    {
+        if (!_registry.TryGet(id, out var module)) return;
+        _activeModule = id;
+        ModuleContent.Content = module.CreateView(_settings, SaveSettings);
+        foreach (Button button in Navigation.Children)
+        {
+            string label = module.Info.Symbol + "   " + module.Info.Title;
+            button.Background = button.Content?.ToString() == label
+                ? new SolidColorBrush(Color.FromRgb(54,46,72))
+                : new SolidColorBrush(Color.FromRgb(25,25,30));
         }
     }
 
-    private void Settings_Click(
-        object sender,
-        RoutedEventArgs e)
+    private void SaveSettings() { try { _settings.Save(); } catch { } }
+
+    private void Capsule_Click(object sender, MouseButtonEventArgs e)
     {
-        var settingsWindow = new SettingsWindow(_settings)
+        if (e.OriginalSource is DependencyObject source && FindParent<Button>(source) is not null) return;
+        SetExpanded(!_expanded, true);
+    }
+
+    private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        DependencyObject? parent = VisualTreeHelper.GetParent(child);
+        while (parent is not null)
         {
-            Owner = this
-        };
+            if (parent is T result) return result;
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+        return null;
+    }
 
-        settingsWindow.ShowDialog();
+    private void SetExpanded(bool value, bool animate)
+    {
+        _expanded = value;
+        Width = value ? 760 : 430;
+        Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
+        ExpandedView.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+        CompactView.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+        double height = value ? ExpandedHeight : CompactHeight;
+        double width = value ? ExpandedWidth : CompactWidth;
+        double windowHeight = value ? ExpandedHeight + 10 : 66;
+        if (!animate || !_settings.Animations)
+        {
+            Height = windowHeight; Width = 760;
+            Capsule.Height = height; Capsule.Width = width;
+            ExpandedView.Opacity = value ? 1 : 0;
+            return;
+        }
+        Animate(this, HeightProperty, windowHeight);
+        Animate(Capsule, FrameworkElement.HeightProperty, height);
+        Animate(Capsule, FrameworkElement.WidthProperty, width);
+        ExpandedView.BeginAnimation(OpacityProperty, new DoubleAnimation(value ? 0 : 1, value ? 1 : 0, TimeSpan.FromMilliseconds(280)));
+    }
 
-        _settings = SettingsStore.Load();
-        Topmost = _settings.AlwaysOnTop;
-        UpdateClock();
+    private static void Animate(FrameworkElement element, DependencyProperty property, double target)
+    {
+        double current = property == FrameworkElement.HeightProperty ? element.ActualHeight : element.ActualWidth;
+        element.BeginAnimation(property, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(320))
+        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } });
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new SettingsWindow(_settings) { Owner = this };
+        if (window.ShowDialog() == true)
+        {
+            Topmost = _settings.AlwaysOnTop;
+            Capsule.LayoutTransform = new ScaleTransform(_settings.IslandScale, _settings.IslandScale);
+            SaveSettings(); UpdateClock();
+            BuildNavigation();
+        }
+    }
+
+    private void Window_Deactivated(object sender, EventArgs e)
+    {
+        // Deliberately keep the island open: it must not steal focus from the active app.
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _clockTimer.Stop();
+        base.OnClosed(e);
     }
 }

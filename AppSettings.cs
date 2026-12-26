@@ -1,58 +1,40 @@
-
-using System;
 using System.IO;
 using System.Text.Json;
 
-namespace NightIsland;
+namespace NightIsland.Core;
 
-public class AppSettings
+public sealed class AppSettings
 {
     public bool AlwaysOnTop { get; set; } = true;
     public bool Animations { get; set; } = true;
     public bool ShowClock { get; set; } = true;
-}
+    public bool ShowKeyboardLayout { get; set; } = true;
+    public bool StartExpanded { get; set; } = false;
+    public double IslandScale { get; set; } = 1.0;
+    public string AccentColor { get; set; } = "#B8A2FF";
+    public string NoteText { get; set; } = "";
+    public bool LaunchAtStartup { get; set; } = false;
 
-public static class SettingsStore
-{
-    private static readonly string Folder =
-        Path.Combine(
-            Environment.GetFolderPath(
-                Environment.SpecialFolder.ApplicationData),
-            "NIGHT ISLAND");
-
-    private static readonly string FilePath =
-        Path.Combine(Folder, "settings.json");
+    [System.Text.Json.Serialization.JsonIgnore]
+    public static string FolderPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NIGHT ISLAND");
+    [System.Text.Json.Serialization.JsonIgnore]
+    public static string FilePath => Path.Combine(FolderPath, "settings.json");
 
     public static AppSettings Load()
     {
         try
         {
-            if (File.Exists(FilePath))
-            {
-                string json = File.ReadAllText(FilePath);
-
-                return JsonSerializer.Deserialize<AppSettings>(json)
-                    ?? new AppSettings();
-            }
+            if (!File.Exists(FilePath)) return new AppSettings();
+            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
         }
-        catch
-        {
-        }
-
-        return new AppSettings();
+        catch { return new AppSettings(); }
     }
 
-    public static void Save(AppSettings settings)
+    public void Save()
     {
-        Directory.CreateDirectory(Folder);
-
-        string json = JsonSerializer.Serialize(
-            settings,
-            new JsonSerializerOptions
-            {
-                WriteIndented = true
-            });
-
-        File.WriteAllText(FilePath, json);
+        Directory.CreateDirectory(FolderPath);
+        string temp = FilePath + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temp, FilePath, true);
     }
 }
