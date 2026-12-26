@@ -11,6 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _timer = new();
     private bool _isExpanded;
+    private AppSettings _settings;
 
     private const double CompactHeight = 54;
     private const double ExpandedHeight = 150;
@@ -23,6 +24,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        _settings = SettingsStore.Load();
+        Topmost = _settings.AlwaysOnTop;
 
         _timer.Interval = TimeSpan.FromSeconds(1);
         _timer.Tick += (_, _) => UpdateClock();
@@ -41,12 +45,29 @@ public partial class MainWindow : Window
     {
         Clock.Text = DateTime.Now.ToString("HH:mm");
         DateText.Text = DateTime.Now.ToString("dddd, dd MMMM");
+
+        Clock.Visibility = _settings.ShowClock
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
-    private void Animate(FrameworkElement element,
-                         DependencyProperty property,
-                         double target)
+    private void Animate(
+        FrameworkElement element,
+        DependencyProperty property,
+        double target)
     {
+        if (!_settings.Animations)
+        {
+            element.BeginAnimation(property, null);
+
+            if (property == HeightProperty)
+                element.Height = target;
+            else
+                element.Width = target;
+
+            return;
+        }
+
         double current = property == HeightProperty
             ? element.ActualHeight
             : element.ActualWidth;
@@ -65,8 +86,13 @@ public partial class MainWindow : Window
         element.BeginAnimation(property, animation);
     }
 
-    private void Capsule_Click(object sender, MouseButtonEventArgs e)
+    private void Capsule_Click(
+        object sender,
+        MouseButtonEventArgs e)
     {
+        if (e.OriginalSource is System.Windows.Controls.Button)
+            return;
+
         _isExpanded = !_isExpanded;
 
         if (_isExpanded)
@@ -92,10 +118,6 @@ public partial class MainWindow : Window
             Animate(Capsule, HeightProperty, CompactHeight);
             Animate(Capsule, WidthProperty, CompactWidth);
 
-            ExpandedView.BeginAnimation(
-                OpacityProperty,
-                new DoubleAnimation(1, 0, AnimationDuration));
-
             var fadeOut = new DoubleAnimation(
                 1, 0, AnimationDuration);
 
@@ -111,5 +133,21 @@ public partial class MainWindow : Window
 
             ExpandedView.BeginAnimation(OpacityProperty, fadeOut);
         }
+    }
+
+    private void Settings_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        var settingsWindow = new SettingsWindow(_settings)
+        {
+            Owner = this
+        };
+
+        settingsWindow.ShowDialog();
+
+        _settings = SettingsStore.Load();
+        Topmost = _settings.AlwaysOnTop;
+        UpdateClock();
     }
 }
