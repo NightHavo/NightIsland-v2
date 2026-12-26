@@ -388,12 +388,7 @@ private void ApplySettings()
         }
     }
 
-    private void QuickSettings_Click(object sender, RoutedEventArgs e)
-    {
-        if (_quickSettings is { IsVisible: true })
-        {
-            _quickSettings.Activate();
-            
+    
 private void QuickSettings_Click(object sender, RoutedEventArgs e)
 {
     if (_quickSettings is { IsVisible: true })
@@ -408,8 +403,6 @@ private void QuickSettings_Click(object sender, RoutedEventArgs e)
         {
             ApplySettings();
             SaveSettings();
-
-            // Пересоздаём активный модуль с новой палитрой.
             ShowModule(_activeModule);
         })
     {
@@ -420,6 +413,7 @@ private void QuickSettings_Click(object sender, RoutedEventArgs e)
 
     _quickSettings.Show();
 }
+
 
 
     private void Window_Deactivated(object sender, EventArgs e)
